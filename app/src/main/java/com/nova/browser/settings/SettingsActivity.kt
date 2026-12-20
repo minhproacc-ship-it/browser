@@ -75,15 +75,20 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
 
         // ------------------------------------------------- Appearance
+        // Luu y: gia tri preference chi duoc ghi SAU khi listener tra ve true,
+        // nen phai dung view.post de recreate chay sau khi ghi xong —
+        // neu khong, activity tao lai van doc gia tri theme cu.
         findPreference<ListPreference>("theme_mode")?.setOnPreferenceChangeListener { _, _ ->
             Prefs.themeDirty = true
-            requireActivity().recreate()
+            val act = requireActivity()
+            view.post { act.recreate() }
             true
         }
 
         findPreference<ListPreference>("accent")?.setOnPreferenceChangeListener { _, _ ->
             Prefs.themeDirty = true
-            requireActivity().recreate()
+            val act = requireActivity()
+            view.post { act.recreate() }
             true
         }
 

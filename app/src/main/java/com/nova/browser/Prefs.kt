@@ -3,10 +3,15 @@ package com.nova.browser
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.preference.PreferenceManager
 import java.net.URLEncoder
 
 /**
  * Tap hop cau hinh dung chung, luu trong SharedPreferences.
+ *
+ * DUNG file mac dinh cua PreferenceFragmentCompat
+ * ("<package>_preferences") de man hinh Cai dat va code doc cung mot file —
+ * ban truoc day dung rieng file "nova_prefs" khac nen theme doi khong tac dung.
  */
 object Prefs {
 
@@ -17,7 +22,30 @@ object Prefs {
         private set
 
     fun init(context: Context) {
-        sp = context.applicationContext.getSharedPreferences("nova_prefs", Context.MODE_PRIVATE)
+        val app = context.applicationContext
+        sp = PreferenceManager.getDefaultSharedPreferences(app)
+        migrateOldFile(app)
+    }
+
+    /** Chuyen du lieu cu tu file "nova_prefs" (v1.0.0) sang file moi mot lan. */
+    private fun migrateOldFile(app: Context) {
+        try {
+            val old = app.getSharedPreferences("nova_prefs", Context.MODE_PRIVATE)
+            if (old.all.isEmpty() || sp.all.isNotEmpty()) return
+            val ed = sp.edit()
+            for ((k, v) in old.all) {
+                when (v) {
+                    is String -> ed.putString(k, v)
+                    is Int -> ed.putInt(k, v)
+                    is Boolean -> ed.putBoolean(k, v)
+                    is Long -> ed.putLong(k, v)
+                    is Float -> ed.putFloat(k, v)
+                    is Set<*> -> @Suppress("UNCHECKED_CAST") ed.putStringSet(k, v as Set<String>)
+                }
+            }
+            ed.apply()
+        } catch (e: Exception) {
+        }
     }
 
     /** "0" = theo he thong, "1" = sang, "2" = toi (mac dinh: toi) */

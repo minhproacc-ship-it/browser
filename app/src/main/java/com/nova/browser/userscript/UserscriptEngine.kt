@@ -51,8 +51,13 @@ object UserscriptEngine {
             scripts.clear()
             loadBuiltins()
             loadUserScripts()
+            // Dark Mode+ mac dinh TAT: filter invert(1) toan trang tren moi
+            // website lam renderer WebView qua tai va chet lien tuc o trang
+            // nang (Google Search...) — nguoi dung bat lai trong man hinh
+            // Userscripts neu can.
+            val heavyDefaultOffId = "builtin_${R.raw.userscript_dark}"
             for (s in scripts) {
-                s.enabled = Prefs.sp.getBoolean("us_${s.id}", true)
+                s.enabled = Prefs.sp.getBoolean("us_${s.id}", s.id != heavyDefaultOffId)
             }
         }
     }
@@ -225,7 +230,7 @@ object UserscriptEngine {
                 '*' -> sb.append(".*")
                 '?' -> sb.append('.')
                 else -> {
-                    if (isRegexSpecial(c)) sb.append('\\')
+                    if ("\\".contains(c) || "+-[](){}^$|.".contains(c)) sb.append('\\')
                     sb.append(c)
                 }
             }
@@ -236,10 +241,6 @@ object UserscriptEngine {
             false
         }
     }
-
-    private fun isRegexSpecial(c: Char): Boolean =
-        c == '\\' || c == '+' || c == '-' || c == '[' || c == ']' || c == '(' || c == ')' ||
-            c == '{' || c == '}' || c == '^' || c == '$' || c == '|' || c == '.'
 
     /** Tao doan JS inject gom shim + cac userscript khop voi url. */
     fun buildInjection(url: String?, atStart: Boolean): String? {

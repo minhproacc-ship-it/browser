@@ -1,7 +1,8 @@
-package com.nova.browser.browser
+package com.nova.browser
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
@@ -21,6 +22,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -56,6 +58,9 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
 
     private var searching = false
     private var customView: View? = null
+
+    /** So lan renderer WebView chet lien tiep cho cung mot trang. */
+    private var renderCrashes = 0
 
     private lateinit var suggestionAdapter: SuggestionAdapter
     private lateinit var shortcutsAdapter: ShortcutsAdapter
@@ -255,6 +260,51 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
     }
 
     private fun makeWebClient(t: TabSession) = object : WebViewClient() {
+
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val scheme = request.url.scheme?.lowercase()
+            // http/https va cac scheme noi bo: cho WebView tu tai trong app.
+            if (scheme == "http" || scheme == "https" || scheme == "about" ||
+                scheme == "data" || scheme == "blob" || scheme == "javascript" || scheme == "file"
+            ) return false
+            // Scheme ngoai trinh duyet (mailto:, tel:, intent://, market://...):
+            // mo app tuong ung, khong hien trang loi trong trinh duyet.
+            try {
+                val intent = if (scheme == "intent") {
+                    Intent.parseUri(request.url.toString(), Intent.URI_INTENT_SCHEME)
+                } else {
+                    Intent(Intent.ACTION_VIEW, request.url)
+                }
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+            } catch (e: Exception) {
+                // Khong co app xu ly: bo qua
+            }
+            return true
+        }
+
+        override fun onRenderProcessGone(
+            view: WebView,
+            detail: RenderProcessGoneDetail
+        ): Boolean {
+            // Renderer chet: neu khong xu ly o day, ca app se bi kill
+            // (nguoi dung bi "vang khoi trinh duyet"). Huy WebView cu,
+            // tao WebView moi va tai lai trang.
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            t.webView = null
+            if (!isAdded || _b == null) return true
+            renderCrashes++
+            if (renderCrashes <= 2) {
+                attachCurrentTab() // tao WebView moi; attachCurrentTab tu load lai t.url
+            } else {
+                renderCrashes = 0
+                tabs.persist()
+                showError(getString(R.string.error_generic))
+            }
+            return true
+        }
+
         override fun shouldInterceptRequest(
             view: WebView,
             request: WebResourceRequest
@@ -401,6 +451,7 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
     private fun resolveInput(raw: String) {
         val input = raw.trim()
         if (input.isEmpty()) return
+        renderCrashes = 0
         exitSearchMode()
         val url = smartUrl(input)
         if (url == TabsManager.HOME_URL) {
