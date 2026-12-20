@@ -1,3 +1,11 @@
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+import java.awt.AlphaComposite
+import java.awt.Color
+import java.awt.RenderingHints
+import java.awt.geom.Ellipse2D
+import java.io.File
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,8 +19,8 @@ android {
         applicationId = "com.nova.browser"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     // Ky release: neu co bien moi truong (CI secrets) thi dung, neu khong thi ky bang debug keystore
@@ -63,3 +71,118 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.3")
     implementation("androidx.preference:preference-ktx:1.2.1")
 }
+
+// ============================================================================
+// Launcher icons — generated from resources/logo.png at build time (pure JDK,
+// no Python needed). The badge (purple neon "N" emblem + wordmark) sits in
+// the middle of the 1536x1024 canvas; crop coordinates below are tuned for
+// this exact logo. Runs automatically before every build via preBuild.
+// ============================================================================
+val genLauncherIcons = tasks.register("generateLauncherIcons") {
+    doLast {
+        val logoFile = rootProject.file("resources/logo.png")
+        if (!logoFile.exists()) {
+            logger.warn("generateLauncherIcons: khong thay resources/logo.png - giu icon hien co")
+            return@doLast
+        }
+        val resDir = File(projectDir, "src/main/res")
+
+        // Kich thuoc px cho tung density: launcher (co so 48) va foreground (co so 108)
+        val densities = listOf(
+            "mdpi" to (48 to 108),
+            "hdpi" to (72 to 162),
+            "xhdpi" to (96 to 216),
+            "xxhdpi" to (144 to 324),
+            "xxxhdpi" to (192 to 432)
+        )
+        val relOutputs = mutableListOf("drawable-nodpi/ic_logo.png")
+        for ((dpi, _) in densities) {
+            relOutputs += listOf(
+                "mipmap-$dpi/ic_launcher.png",
+                "mipmap-$dpi/ic_launcher_round.png",
+                "mipmap-$dpi/ic_launcher_fg.png"
+            )
+        }
+        // Bo qua neu moi file da ton tai va moi hon logo.png
+        if (relOutputs.all { val f = File(resDir, it); f.exists() && f.lastModified() >= logoFile.lastModified() }) {
+            logger.lifecycle("generateLauncherIcons: icons da moi nhat, bo qua")
+            return@doLast
+        }
+
+        val logo = ImageIO.read(logoFile)
+        // Cat vuong quanh tam huy hieu: 920x920 tai (752, 504)
+        val side = 920
+        val x0 = (752 - side / 2).coerceIn(0, logo.width - side)
+        val y0 = (504 - side / 2).coerceIn(0, logo.height - side)
+        val badge = logo.getSubimage(x0, y0, side, side)
+
+        fun scaleTo(src: BufferedImage, size: Int): BufferedImage {
+            val out = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+            val g = out.createGraphics()
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g.drawImage(src, 0, 0, size, size, null)
+            g.dispose()
+            return out
+        }
+
+        // Full-bleed: huy hieu tren nen dam #101014 (khong con khe trong suat o goc)
+        fun fullBleed(src: BufferedImage, size: Int): BufferedImage {
+            val out = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+            val g = out.createGraphics()
+            g.color = Color(16, 16, 20)
+            g.fillRect(0, 0, size, size)
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            g.drawImage(src, 0, 0, size, size, null)
+            g.dispose()
+            return out
+        }
+
+        // Tron: ve 4x roi thu nho de canh tron mem (antialias)
+        fun roundCrop(src: BufferedImage, size: Int): BufferedImage {
+            val hi = size * 4
+            val hiImg = scaleTo(src, hi)
+            val g = hiImg.createGraphics()
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            // DstIn: giu anh (dst) noi co vong tron (src), phan con lai trong suot
+            g.composite = AlphaComposite.DstIn
+            g.color = Color.WHITE
+            g.fill(Ellipse2D.Float(0f, 0f, hi - 1f, hi - 1f))
+            g.dispose()
+            return scaleTo(hiImg, size)
+        }
+
+        // Foreground cho adaptive icon: logo chiem 72/108 o giua, du ria trong suot
+        fun adaptiveFg(src: BufferedImage, size: Int): BufferedImage {
+            val out = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+            val g = out.createGraphics()
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            val inner = size * 72 / 108
+            val off = (size - inner) / 2
+            g.drawImage(src, off, off, inner, inner, null)
+            g.dispose()
+            return out
+        }
+
+        fun write(img: BufferedImage, rel: String) {
+            val f = File(resDir, rel)
+            f.parentFile.mkdirs()
+            ImageIO.write(img, "png", f)
+            logger.lifecycle("generated $rel")
+        }
+
+        for ((dpi, sizes) in densities) {
+            val (launcherPx, fgPx) = sizes
+            write(fullBleed(badge, launcherPx), "mipmap-$dpi/ic_launcher.png")
+            write(roundCrop(badge, launcherPx), "mipmap-$dpi/ic_launcher_round.png")
+            write(adaptiveFg(badge, fgPx), "mipmap-$dpi/ic_launcher_fg.png")
+        }
+        // Logo man hinh home
+        write(scaleTo(badge, 512), "drawable-nodpi/ic_logo.png")
+    }
+}
+
+tasks.named("preBuild") { dependsOn(genLauncherIcons) }
