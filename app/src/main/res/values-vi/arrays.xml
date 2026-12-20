@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_modes">
+        <item>Theo hệ thống</item>
+        <item>Sáng</item>
+        <item>Tối</item>
+    </string-array>
+
+    <string-array name="accent_names">
+        <item>Xanh neon</item>
+        <item>Xanh chàm</item>
+        <item>Tím</item>
+        <item>Xanh lá neon</item>
+        <item>Hồng neon</item>
+        <item>Vàng hổ phách</item>
+    </string-array>
+
+    <string-array name="search_engines">
+        <item>Google</item>
+        <item>Bing</item>
+        <item>DuckDuckGo</item>
+        <item>Cốc Cốc</item>
+    </string-array>
+</resources>

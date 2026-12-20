@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nova Browser</string>
+    <string name="settings_title">Settings</string>
+
+    <!-- Home -->
+    <string name="home_hint">Home</string>
+    <string name="search_hint">Search or enter address</string>
+    <string name="home_privacy_tip">Ad &amp; tracker blocking is on</string>
+    <string name="home_shortcuts">Shortcuts</string>
+    <string name="home_no_bookmarks">No bookmarks yet — tap the star in the address bar to save one</string>
+    <string name="private_tab">Private tab</string>
+
+    <!-- URL bar / find -->
+    <string name="find_hint">Find in page</string>
+    <string name="retry">Retry</string>
+    <string name="search_suggestion">Search the web</string>
+
+    <!-- Menu -->
+    <string name="menu_new_tab">New tab</string>
+    <string name="menu_new_private">Private tab</string>
+    <string name="menu_bookmarks">Bookmarks</string>
+    <string name="menu_history">History</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="menu_scripts">Userscripts</string>
+    <string name="menu_find">Find in page</string>
+    <string name="menu_share">Share</string>
+    <string name="menu_desktop">Desktop site</string>
+    <string name="menu_settings">Settings</string>
+
+    <!-- Tabs -->
+    <string name="tabs_title">%1$d tabs</string>
+    <string name="tabs_empty">No tabs</string>
+    <string name="tabs_close_all_confirm">Close all tabs?</string>
+
+    <!-- Bookmarks -->
+    <string name="bookmarks">Bookmarks</string>
+    <string name="no_bookmarks">No bookmarks yet</string>
+    <string name="bookmark_added">Bookmark added</string>
+    <string name="bookmark_removed">Bookmark removed</string>
+    <string name="bookmark_error">Can\'t bookmark this page</string>
+
+    <!-- History -->
+    <string name="history">Browsing history</string>
+    <string name="no_history">No history yet</string>
+    <string name="clear_history_confirm">Clear all browsing history?</string>
+    <string name="history_cleared">History cleared</string>
+
+    <!-- Userscripts -->
+    <string name="scripts_title">Userscripts</string>
+    <string name="no_scripts">No userscripts installed</string>
+    <string name="script_builtin">Built-in</string>
+    <string name="script_custom">Installed</string>
+    <string name="install_success">Installed \"%1$s\"</string>
+    <string name="install_failed">Error: %1$s</string>
+    <string name="install_read_fail">Could not read the file</string>
+    <string name="install_too_big">File is too large</string>
+    <string name="install_no_header">Missing ==UserScript== header or @name</string>
+    <string name="uninstall_confirm">Uninstall \"%1$s\"?</string>
+    <string name="reload_to_apply">Reload the page to apply</string>
+
+    <!-- Shield / adblock -->
+    <string name="shield_title">Ad blocking</string>
+    <string name="shield_message">%1$d ads/trackers blocked this session</string>
+    <string name="shield_disable_for_site">Disable for this site</string>
+    <string name="shield_enable_for_site">Enable for this site</string>
+    <string name="adblock_updated">Block list updated</string>
+    <string name="adblock_update_failed">Could not update the list</string>
+    <string name="adblock_update_list">Update list</string>
+
+    <!-- Errors / downloads -->
+    <string name="ssl_blocked">Insecure connection blocked</string>
+    <string name="error_generic">Could not load the page</string>
+    <string name="download_started">Download started</string>
+    <string name="download_failed">Download failed</string>
+    <string name="downloads_error">Could not open Downloads</string>
+    <string name="share_via">Share via</string>
+
+    <!-- Common -->
+    <string name="close">Close</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Preferences -->
+    <string name="pref_cat_adblock">Ad blocking</string>
+    <string name="pref_adblock">Block ads</string>
+    <string name="pref_adblock_summary">Hostname filtering plus a regularly updated block list</string>
+    <string name="pref_update_now">Update block list now</string>
+    <string name="pref_update_summary">Fetch the latest block list from the source below</string>
+    <string name="pref_source">Block list source</string>
+    <string name="pref_source_summary">URL of a hosts file (AdAway style) or EasyList</string>
+    <string name="pref_cat_privacy">Privacy</string>
+    <string name="pref_block_cookies">Block third-party cookies</string>
+    <string name="pref_block_cookies_summary">Reduces cross-site tracking</string>
+    <string name="pref_save_history">Save browsing history</string>
+    <string name="pref_clear_data">Clear browsing data</string>
+    <string name="pref_clear_data_summary">Cookies, cache and history</string>
+    <string name="clear_data_title">Clear browsing data?</string>
+    <string name="clear_data_confirm">Clear all cookies, cache and history?</string>
+    <string name="clear_data_done">Browsing data cleared</string>
+    <string name="pref_cat_appearance">Appearance</string>
+    <string name="pref_theme">Theme mode</string>
+    <string name="pref_accent">Accent color</string>
+    <string name="pref_text_zoom">Text size</string>
+    <string name="pref_cat_content">Content &amp; search</string>
+    <string name="pref_javascript">JavaScript</string>
+    <string name="pref_javascript_summary">Turn off for extra security; some sites may break</string>
+    <string name="pref_desktop">Always request desktop site</string>
+    <string name="pref_desktop_summary">Desktop user agent by default</string>
+    <string name="pref_search">Search engine</string>
+    <string name="pref_cat_about">About</string>
+    <string name="pref_version">Version</string>
+    <string name="pref_source_code">Source code</string>
+    <string name="pref_source_code_summary">github.com/minhproacc-ship-it/browser</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_shield">Ad blocking shield</string>
+    <string name="cd_star">Bookmark</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_forward">Forward</string>
+    <string name="cd_home">Home</string>
+    <string name="cd_tabs">Tabs</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_install">Install userscript</string>
+    <string name="cd_up">Previous match</string>
+    <string name="cd_down">Next match</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_new_tab">New tab</string>
+    <string name="cd_new_private">New private tab</string>
+    <string name="cd_logo">Nova Browser logo</string>
+</resources>

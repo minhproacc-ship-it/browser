@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nova Browser</string>
+    <string name="settings_title">Cài đặt</string>
+
+    <!-- Trang chu -->
+    <string name="home_hint">Trang chủ</string>
+    <string name="search_hint">Tìm kiếm hoặc nhập địa chỉ</string>
+    <string name="home_privacy_tip">Đang bật chặn quảng cáo &amp; theo dõi</string>
+    <string name="home_shortcuts">Lối tắt</string>
+    <string name="home_no_bookmarks">Chưa có đánh dấu nào — bấm ngôi sao trên thanh địa chỉ để lưu trang</string>
+    <string name="private_tab">Thẻ riêng tư</string>
+
+    <!-- Thanh URL / tìm trong trang -->
+    <string name="find_hint">Tìm trong trang</string>
+    <string name="retry">Thử lại</string>
+    <string name="search_suggestion">Tìm kiếm trên web</string>
+
+    <!-- Menu -->
+    <string name="menu_new_tab">Thẻ mới</string>
+    <string name="menu_new_private">Thẻ riêng tư</string>
+    <string name="menu_bookmarks">Đánh dấu</string>
+    <string name="menu_history">Lịch sử</string>
+    <string name="menu_downloads">Tải xuống</string>
+    <string name="menu_scripts">Tiện ích</string>
+    <string name="menu_find">Tìm trong trang</string>
+    <string name="menu_share">Chia sẻ</string>
+    <string name="menu_desktop">Trang máy tính</string>
+    <string name="menu_settings">Cài đặt</string>
+
+    <!-- Thẻ -->
+    <string name="tabs_title">%1$d thẻ</string>
+    <string name="tabs_empty">Chưa có thẻ nào</string>
+    <string name="tabs_close_all_confirm">Đóng tất cả các thẻ?</string>
+
+    <!-- Đánh dấu -->
+    <string name="bookmarks">Đánh dấu trang</string>
+    <string name="no_bookmarks">Chưa có đánh dấu trang nào</string>
+    <string name="bookmark_added">Đã thêm vào đánh dấu</string>
+    <string name="bookmark_removed">Đã xóa đánh dấu</string>
+    <string name="bookmark_error">Không thể lưu trang này</string>
+
+    <!-- Lịch sử -->
+    <string name="history">Lịch sử duyệt web</string>
+    <string name="no_history">Chưa có lịch sử</string>
+    <string name="clear_history_confirm">Xóa toàn bộ lịch sử duyệt web?</string>
+    <string name="history_cleared">Đã xóa lịch sử</string>
+
+    <!-- Userscript -->
+    <string name="scripts_title">Tiện ích (Userscripts)</string>
+    <string name="no_scripts">Chưa cài tiện ích nào</string>
+    <string name="script_builtin">Tích hợp sẵn</string>
+    <string name="script_custom">Đã cài</string>
+    <string name="install_success">Đã cài \"%1$s\"</string>
+    <string name="install_failed">Lỗi: %1$s</string>
+    <string name="install_read_fail">Không đọc được tệp</string>
+    <string name="install_too_big">Tệp quá lớn</string>
+    <string name="install_no_header">Thiếu header ==UserScript== hoặc @name</string>
+    <string name="uninstall_confirm">Gỡ cài đặt \"%1$s\"?</string>
+    <string name="reload_to_apply">Tải lại trang để áp dụng</string>
+
+    <!-- Khiên / adblock -->
+    <string name="shield_title">Chặn quảng cáo</string>
+    <string name="shield_message">Đã chặn %1$d quảng cáo/theo dõi trong phiên này</string>
+    <string name="shield_disable_for_site">Tắt cho trang này</string>
+    <string name="shield_enable_for_site">Bật cho trang này</string>
+    <string name="adblock_updated">Đã cập nhật danh sách chặn</string>
+    <string name="adblock_update_failed">Không cập nhật được danh sách</string>
+    <string name="adblock_update_list">Cập nhật danh sách</string>
+
+    <!-- Lỗi / tải xuống -->
+    <string name="ssl_blocked">Kết nối không an toàn đã bị chặn</string>
+    <string name="error_generic">Không tải được trang</string>
+    <string name="download_started">Đã bắt đầu tải xuống</string>
+    <string name="download_failed">Không tải xuống được</string>
+    <string name="downloads_error">Không mở được phần Tải xuống</string>
+    <string name="share_via">Chia sẻ qua</string>
+
+    <!-- Chung -->
+    <string name="close">Đóng</string>
+    <string name="delete">Xóa</string>
+    <string name="cancel">Hủy</string>
+
+    <!-- Cài đặt -->
+    <string name="pref_cat_adblock">Chặn quảng cáo</string>
+    <string name="pref_adblock">Chặn quảng cáo</string>
+    <string name="pref_adblock_summary">Lọc theo hostname + danh sách chặn cập nhật định kỳ</string>
+    <string name="pref_update_now">Cập nhật danh sách chặn ngay</string>
+    <string name="pref_update_summary">Tải danh sách chặn mới nhất từ nguồn bên dưới</string>
+    <string name="pref_source">Nguồn danh sách chặn</string>
+    <string name="pref_source_summary">URL tệp hosts (kiểu AdAway) hoặc EasyList</string>
+    <string name="pref_cat_privacy">Riêng tư</string>
+    <string name="pref_block_cookies">Chặn cookie bên thứ ba</string>
+    <string name="pref_block_cookies_summary">Giảm theo dõi giữa các trang</string>
+    <string name="pref_save_history">Lưu lịch sử duyệt web</string>
+    <string name="pref_clear_data">Xóa dữ liệu duyệt web</string>
+    <string name="pref_clear_data_summary">Cookie, bộ nhớ đệm và lịch sử</string>
+    <string name="clear_data_title">Xóa dữ liệu duyệt web?</string>
+    <string name="clear_data_confirm">Xóa toàn bộ cookie, bộ nhớ đệm và lịch sử?</string>
+    <string name="clear_data_done">Đã xóa dữ liệu duyệt web</string>
+    <string name="pref_cat_appearance">Giao diện</string>
+    <string name="pref_theme">Chế độ giao diện</string>
+    <string name="pref_accent">Màu nhấn</string>
+    <string name="pref_text_zoom">Cỡ chữ</string>
+    <string name="pref_cat_content">Nội dung &amp; tìm kiếm</string>
+    <string name="pref_javascript">JavaScript</string>
+    <string name="pref_javascript_summary">Tắt để tăng bảo mật; một số trang có thể hỏng</string>
+    <string name="pref_desktop">Luôn dùng trang dạng máy tính</string>
+    <string name="pref_desktop_summary">Dùng user-agent desktop theo mặc định</string>
+    <string name="pref_search">Công cụ tìm kiếm</string>
+    <string name="pref_cat_about">Về</string>
+    <string name="pref_version">Phiên bản</string>
+    <string name="pref_source_code">Mã nguồn</string>
+    <string name="pref_source_code_summary">github.com/minhproacc-ship-it/browser</string>
+
+    <!-- Mô tả cho trợ năng -->
+    <string name="cd_shield">Khiên chặn quảng cáo</string>
+    <string name="cd_star">Đánh dấu</string>
+    <string name="cd_refresh">Làm mới</string>
+    <string name="cd_back">Lùi</string>
+    <string name="cd_forward">Tới</string>
+    <string name="cd_home">Trang chủ</string>
+    <string name="cd_tabs">Thẻ</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_close">Đóng</string>
+    <string name="cd_delete">Xóa</string>
+    <string name="cd_install">Cài userscript</string>
+    <string name="cd_up">Kết quả trước</string>
+    <string name="cd_down">Kết quả sau</string>
+    <string name="cd_search">Tìm kiếm</string>
+    <string name="cd_new_tab">Thẻ mới</string>
+    <string name="cd_new_private">Thẻ riêng tư mới</string>
+    <string name="cd_logo">Logo Nova Browser</string>
+</resources>
