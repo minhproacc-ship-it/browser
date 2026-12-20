@@ -11,7 +11,7 @@
 - **Giao diện Material 3** — đen neon mặc định, đổi *chế độ sáng/tối* và *màu nhấn* (6 màu) trong Cài đặt
 - **Ad blocker tích hợp sẵn** — chặn theo hostname + pattern, danh sách lọc tải về từ nguồn tùy chỉnh (mặc định [AdAway hosts](https://adaway.org/hosts.txt)), tạm tắt cho từng trang qua biểu tượng khiên
 - **Hệ thống userscript** (kiểu Tampermonkey) — cài tiện ích từ tệp `.js` có header `==UserScript==`, hỗ trợ `@match` `@include` `@exclude` `@run-at` và `GM_addStyle`. Xem [docs/USERSCRIPTS.md](docs/USERSCRIPTS.md)
-- 4 userscript tích hợp sẵn: *Dark Mode+*, *Cookie Banner Blocker*, *Popup Blocker*, *YouTube Ad Shield*
+- 4 userscript tích hợp sẵn: *Cookie Banner Blocker*, *Popup Blocker*, *YouTube Ad Shield* và *Dark Mode+* (tắt mặc định — có thể bật trong mục Userscripts)
 - **Đa thẻ** với ảnh xem trước thẻ + **thẻ riêng tư** (không lưu lịch sử/cache/cookie)
 - Trang chủ tùy biến: ô tìm kiếm + lối tắt từ đánh dấu trang
 - Gợi ý địa chỉ từ lịch sử/đánh dấu, tìm trong trang, chia sẻ, tải xuống (DownloadManager)
@@ -31,6 +31,8 @@ Sau đó trên điện thoại: mở tệp APK → cho phép *Cài đặt ứng 
 ## Build từ mã nguồn
 
 Yêu cầu: JDK 17+, Android SDK 34 (platform + build-tools), Gradle 8.7.
+
+**Icon launcher** được sinh tự động từ `resources/logo.png` bởi task `generateLauncherIcons` (chạy trước `preBuild` nên bạn không cần làm gì). Muốn đổi icon: thay `resources/logo.png` rồi `gradle generateLauncherIcons`.
 
 ```bash
 # Mặc định Gradle sẽ tự tìm SDK qua ANDROID_HOME hoặc local.properties
@@ -53,7 +55,7 @@ app/src/main/java/com/nova/browser/
 ├── adblock/AdBlocker.kt     # Chặn request theo hostname/pattern + allowlist
 ├── userscript/UserscriptEngine.kt  # Parse + match + inject userscript
 ├── data/                    # BookmarksStore, HistoryStore (JSON)
-├── settings/                # SettingsActivity (PreferenceFragment)
+├── settings/                 # SettingsActivity (PreferenceFragment)
 └── util/
 ```
 

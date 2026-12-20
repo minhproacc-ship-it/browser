@@ -7,3 +7,9 @@ build/
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Launcher icons - sinh tu resources/logo.png boi task generateLauncherIcons
+app/src/main/res/mipmap-*/ic_launcher.png
+app/src/main/res/mipmap-*/ic_launcher_round.png
+app/src/main/res/mipmap-*/ic_launcher_fg.png
+app/src/main/res/drawable-nodpi/ic_logo.png

@@ -34,7 +34,7 @@ GM_addStyle('body { background: #000 !important; }');
 | Thẻ | Ý nghĩa |
 |---|---|
 | `@name` | *(bắt buộc)* tên tiện ích |
-| `@version`, `@@description`, `@author` | thông tin hiển thị |
+| `@version`, `@description`, `@author` | thông tin hiển thị |
 | `@match` | khớp URL kiểu Tampermonkey: `scheme://host/path` — `*` scheme, host `*.<domain>` |
 | `@include` | glob khớp cả URL (`*` = mọi ký tự) |
 | `@exclude` | loại trừ URL, ưu tiên cao nhất |
