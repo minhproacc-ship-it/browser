@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_modes">
+        <item>Follow system</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="theme_mode_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="accent_names">
+        <item>Neon cyan</item>
+        <item>Indigo</item>
+        <item>Purple</item>
+        <item>Neon green</item>
+        <item>Neon pink</item>
+        <item>Amber</item>
+    </string-array>
+    <string-array name="accent_values">
+        <item>cyan</item>
+        <item>indigo</item>
+        <item>purple</item>
+        <item>green</item>
+        <item>pink</item>
+        <item>amber</item>
+    </string-array>
+
+    <string-array name="search_engines">
+        <item>Google</item>
+        <item>Bing</item>
+        <item>DuckDuckGo</item>
+        <item>Cốc Cốc</item>
+    </string-array>
+    <string-array name="search_engine_values">
+        <item>https://www.google.com/search?q=%s</item>
+        <item>https://www.bing.com/search?q=%s</item>
+        <item>https://duckduckgo.com/?q=%s</item>
+        <item>https://coccoc.com/search?query=%s</item>
+    </string-array>
+</resources>

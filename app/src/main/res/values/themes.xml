@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme mac dinh: cyan neon tren nen den -->
+    <style name="Theme.Nova" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cyan_primary</item>
+        <item name="colorOnPrimary">@color/cyan_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cyan_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/cyan_on_primary_container</item>
+        <item name="colorSecondary">@color/cyan_primary</item>
+        <item name="colorOnSecondary">@color/cyan_on_primary</item>
+        <item name="colorSecondaryContainer">@color/cyan_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/cyan_on_primary_container</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorSurface">@color/bg</item>
+    </style>
+
+    <style name="Theme.Nova.Indigo" parent="Theme.Nova">
+        <item name="colorPrimary">@color/indigo_primary</item>
+        <item name="colorOnPrimary">@color/indigo_on_primary</item>
+        <item name="colorPrimaryContainer">@color/indigo_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/indigo_on_primary_container</item>
+        <item name="colorSecondary">@color/indigo_primary</item>
+        <item name="colorOnSecondary">@color/indigo_on_primary</item>
+        <item name="colorSecondaryContainer">@color/indigo_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/indigo_on_primary_container</item>
+    </style>
+
+    <style name="Theme.Nova.Purple" parent="Theme.Nova">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorOnPrimary">@color/purple_on_primary</item>
+        <item name="colorPrimaryContainer">@color/purple_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/purple_on_primary_container</item>
+        <item name="colorSecondary">@color/purple_primary</item>
+        <item name="colorOnSecondary">@color/purple_on_primary</item>
+        <item name="colorSecondaryContainer">@color/purple_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/purple_on_primary_container</item>
+    </style>
+
+    <style name="Theme.Nova.Green" parent="Theme.Nova">
+        <item name="colorPrimary">@color/green_primary</item>
+        <item name="colorOnPrimary">@color/green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/green_on_primary_container</item>
+        <item name="colorSecondary">@color/green_primary</item>
+        <item name="colorOnSecondary">@color/green_on_primary</item>
+        <item name="colorSecondaryContainer">@color/green_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/green_on_primary_container</item>
+    </style>
+
+    <style name="Theme.Nova.Pink" parent="Theme.Nova">
+        <item name="colorPrimary">@color/pink_primary</item>
+        <item name="colorOnPrimary">@color/pink_on_primary</item>
+        <item name="colorPrimaryContainer">@color/pink_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/pink_on_primary_container</item>
+        <item name="colorSecondary">@color/pink_primary</item>
+        <item name="colorOnSecondary">@color/pink_on_primary</item>
+        <item name="colorSecondaryContainer">@color/pink_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/pink_on_primary_container</item>
+    </style>
+
+    <style name="Theme.Nova.Amber" parent="Theme.Nova">
+        <item name="colorPrimary">@color/amber_primary</item>
+        <item name="colorOnPrimary">@color/amber_on_primary</item>
+        <item name="colorPrimaryContainer">@color/amber_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/amber_on_primary_container</item>
+        <item name="colorSecondary">@color/amber_primary</item>
+        <item name="colorOnSecondary">@color/amber_on_primary</item>
+        <item name="colorSecondaryContainer">@color/amber_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/amber_on_primary_container</item>
+    </style>
+</resources>

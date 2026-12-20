@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#101014</color>
+
+    <!-- Accent: cyan (mac dinh) - ban toi, neon -->
+    <color name="cyan_primary">#00E5FF</color>
+    <color name="cyan_on_primary">#00363C</color>
+    <color name="cyan_primary_container">#00414A</color>
+    <color name="cyan_on_primary_container">#C9F6FF</color>
+
+    <!-- Accent: indigo -->
+    <color name="indigo_primary">#9FA8FF</color>
+    <color name="indigo_on_primary">#101A5E</color>
+    <color name="indigo_primary_container">#2A338C</color>
+    <color name="indigo_on_primary_container">#E4E6FF</color>
+
+    <!-- Accent: purple -->
+    <color name="purple_primary">#C9B3FF</color>
+    <color name="purple_on_primary">#2D1550</color>
+    <color name="purple_primary_container">#472C78</color>
+    <color name="purple_on_primary_container">#F0E4FF</color>
+
+    <!-- Accent: green -->
+    <color name="green_primary">#3DFF88</color>
+    <color name="green_on_primary">#00401A</color>
+    <color name="green_primary_container">#0F5F31</color>
+    <color name="green_on_primary_container">#C6FFDB</color>
+
+    <!-- Accent: pink -->
+    <color name="pink_primary">#FF6EA9</color>
+    <color name="pink_on_primary">#4A0022</color>
+    <color name="pink_primary_container">#7A1442</color>
+    <color name="pink_on_primary_container">#FFDCEA</color>
+
+    <!-- Accent: amber -->
+    <color name="amber_primary">#FFC65C</color>
+    <color name="amber_on_primary">#4A2C00</color>
+    <color name="amber_primary_container">#6B4700</color>
+    <color name="amber_on_primary_container">#FFE9C2</color>
+</resources>

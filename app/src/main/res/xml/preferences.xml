@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/pref_cat_adblock">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="adblock_enabled"
+            android:summary="@string/pref_adblock_summary"
+            android:title="@string/pref_adblock"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="adblock_update_now"
+            android:summary="@string/pref_update_summary"
+            android:title="@string/pref_update_now"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:defaultValue="https://adaway.org/hosts.txt"
+            android:key="adblock_source"
+            android:summary="@string/pref_source_summary"
+            android:title="@string/pref_source"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/pref_cat_privacy">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="block_3p_cookies"
+            android:summary="@string/pref_block_cookies_summary"
+            android:title="@string/pref_block_cookies"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="save_history"
+            android:title="@string/pref_save_history"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="clear_data"
+            android:summary="@string/pref_clear_data_summary"
+            android:title="@string/pref_clear_data"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/pref_cat_appearance">
+
+        <ListPreference
+            android:defaultValue="2"
+            android:entries="@array/theme_modes"
+            android:entryValues="@array/theme_mode_values"
+            android:key="theme_mode"
+            android:title="@string/pref_theme"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="cyan"
+            android:entries="@array/accent_names"
+            android:entryValues="@array/accent_values"
+            android:key="accent"
+            android:title="@string/pref_accent"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <SeekBarPreference
+            android:defaultValue="100"
+            android:key="text_zoom"
+            android:max="200"
+            android:title="@string/pref_text_zoom"
+            app:iconSpaceReserved="false"
+            app:min="50"
+            app:showSeekBarValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/pref_cat_content">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="javascript"
+            android:summary="@string/pref_javascript_summary"
+            android:title="@string/pref_javascript"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="desktop_default"
+            android:summary="@string/pref_desktop_summary"
+            android:title="@string/pref_desktop"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="https://www.google.com/search?q=%s"
+            android:entries="@array/search_engines"
+            android:entryValues="@array/search_engine_values"
+            android:key="search_engine"
+            android:title="@string/pref_search"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/pref_cat_about">
+
+        <Preference
+            android:key="about_version"
+            android:title="@string/pref_version"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="source_code"
+            android:summary="@string/pref_source_code_summary"
+            android:title="@string/pref_source_code"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>
