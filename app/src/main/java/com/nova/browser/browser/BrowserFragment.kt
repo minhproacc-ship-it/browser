@@ -1,4 +1,4 @@
-package com.nova.browser
+package com.nova.browser.browser
 
 import android.annotation.SuppressLint
 import android.content.Context
