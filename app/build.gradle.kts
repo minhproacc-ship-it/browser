@@ -11,6 +11,30 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// ---------------------------------------------------------------------------
+// Seed ~/.android/debug.keystore tu signing/debug.keystore.b64 (neu chua co).
+// Nhu vay APK release build o CI duoc ky cung chu ky voi ban build local,
+// ban update tai tu GitHub Releases cai DE truc tiep len ban cu ma khong
+// phai go app. Chi tao khi file chua ton tai - khong dong bo keystore
+// ca nhan tren may dev.
+// ---------------------------------------------------------------------------
+run {
+    val sharedB64 = rootProject.file("signing/debug.keystore.b64")
+    if (sharedB64.exists()) {
+        val homeKeystore = File(System.getProperty("user.home"), ".android/debug.keystore")
+        if (!homeKeystore.exists()) {
+            try {
+                val decoded = java.util.Base64.getMimeDecoder().decode(sharedB64.readText().trim())
+                homeKeystore.parentFile.mkdirs()
+                homeKeystore.writeBytes(decoded)
+                logger.lifecycle("Seeded shared debug keystore -> ${homeKeystore.path}")
+            } catch (e: Exception) {
+                logger.warn("Khong seed duoc shared keystore: $e")
+            }
+        }
+    }
+}
+
 android {
     namespace = "com.nova.browser"
     compileSdk = 34
@@ -160,6 +184,7 @@ val genLauncherIcons = tasks.register("generateLauncherIcons") {
             val g = out.createGraphics()
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             val inner = size * 72 / 108
             val off = (size - inner) / 2
             g.drawImage(src, off, off, inner, inner, null)
