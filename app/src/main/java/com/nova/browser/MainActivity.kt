@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nova.browser.browser.BookmarksFragment
 import com.nova.browser.browser.BrowserFragment
 import com.nova.browser.browser.HistoryFragment
@@ -32,6 +33,7 @@ class MainActivity : AppCompatActivity() {
                 .commitNow()
             handleIntent(intent)
         }
+        maybeShowCrashReport()
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -63,8 +65,34 @@ class MainActivity : AppCompatActivity() {
         tabsManager.persist()
     }
 
-    fun browserFragment(): BrowserFragment =
-        supportFragmentManager.findFragmentByTag(TAG_BROWSER) as BrowserFragment
+    /** Hien thi bao cao loi lan crash truoc (neu co) de nguoi dung chia sẻ. */
+    private fun maybeShowCrashReport() {
+        val crash = CrashHandler.readLastCrash() ?: return
+        val report = CrashHandler.buildReport()
+        CrashHandler.clearLastCrash()
+        CrashHandler.logEvent("crash report shown to user")
+        try {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.crash_title)
+                .setMessage(crash.substringBefore("\n--- events before crash ---").take(1000))
+                .setPositiveButton(R.string.crash_share) { _, _ ->
+                    try {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, report)
+                        }
+                        startActivity(Intent.createChooser(send, getString(R.string.share_via)))
+                    } catch (_: Exception) {
+                    }
+                }
+                .setNegativeButton(R.string.close, null)
+                .show()
+        } catch (_: Exception) {
+        }
+    }
+
+    fun browserFragment(): BrowserFragment? =
+        supportFragmentManager.findFragmentByTag(TAG_BROWSER) as? BrowserFragment
 
     private fun showScreen(tag: String) {
         val fm = supportFragmentManager
@@ -94,13 +122,13 @@ class MainActivity : AppCompatActivity() {
     fun switchToTab(id: Int) {
         tabsManager.switchTo(id)
         showBrowser()
-        browserFragment().onTabChanged()
+        browserFragment()?.onTabChanged()
     }
 
     fun openInNewTab(url: String = TabsManager.HOME_URL, private: Boolean = false) {
         tabsManager.newTab(private, url)
         showBrowser()
-        browserFragment().onTabChanged()
+        browserFragment()?.onTabChanged()
     }
 
     fun shareCurrentPage() {

@@ -72,8 +72,22 @@ object Prefs {
         get() = sp.getString("search_engine", "https://www.google.com/search?q=%s")
             ?: "https://www.google.com/search?q=%s"
 
-    fun searchUrl(query: String): String =
-        searchUrlTemplate.replace("%s", URLEncoder.encode(query, "UTF-8"))
+    fun searchUrl(query: String): String {
+        val q = try {
+            URLEncoder.encode(query, "UTF-8")
+        } catch (e: Exception) {
+            query.replace(' ', '+')
+        }
+        val tmpl = searchUrlTemplate
+        return if (tmpl.contains("%s")) {
+            tmpl.replace("%s", q)
+        } else if (tmpl.startsWith("http")) {
+            // template thieu %s: gan query vao cuoi
+            tmpl + (if (tmpl.contains('?')) '&' else '?') + "q=" + q
+        } else {
+            "https://www.google.com/search?q=" + q
+        }
+    }
 
     val saveHistory: Boolean get() = sp.getBoolean("save_history", true)
     val blockThirdPartyCookies: Boolean get() = sp.getBoolean("block_3p_cookies", true)
