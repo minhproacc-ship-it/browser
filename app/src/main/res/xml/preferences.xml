@@ -125,5 +125,11 @@
             android:summary="@string/pref_source_code_summary"
             android:title="@string/pref_source_code"
             app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="send_diagnostics"
+            android:summary="@string/pref_diagnostic_summary"
+            android:title="@string/pref_diagnostic"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

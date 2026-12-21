@@ -131,4 +131,10 @@
     <string name="cd_new_tab">New tab</string>
     <string name="cd_new_private">New private tab</string>
     <string name="cd_logo">Nova Browser logo</string>
+
+    <!-- Crash report / diagnostics -->
+    <string name="crash_title">Nova Browser had a problem</string>
+    <string name="crash_share">Share report</string>
+    <string name="pref_diagnostic">Send diagnostic log</string>
+    <string name="pref_diagnostic_summary">Share crash and activity logs to help fix issues</string>
 </resources>

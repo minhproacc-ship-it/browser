@@ -131,4 +131,10 @@
     <string name="cd_new_tab">Thẻ mới</string>
     <string name="cd_new_private">Thẻ riêng tư mới</string>
     <string name="cd_logo">Logo Nova Browser</string>
+
+    <!-- Báo cáo lỗi / chẩn đoán -->
+    <string name="crash_title">Nova Browser vừa gặp sự cố</string>
+    <string name="crash_share">Chia sẻ báo cáo lỗi</string>
+    <string name="pref_diagnostic">Gửi nhật ký chẩn đoán</string>
+    <string name="pref_diagnostic_summary">Chia sẻ nhật ký lỗi &amp; hoạt động để khắc phục sự cố</string>
 </resources>

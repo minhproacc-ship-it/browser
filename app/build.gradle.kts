@@ -19,8 +19,8 @@ android {
         applicationId = "com.nova.browser"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
     }
 
     // Ky release: neu co bien moi truong (CI secrets) thi dung, neu khong thi ky bang debug keystore
@@ -127,7 +127,7 @@ val genLauncherIcons = tasks.register("generateLauncherIcons") {
             return out
         }
 
-        // Full-bleed: huy hieu tren nen dam #101014 (khong con khe trong suat o goc)
+        // Full-bleed: huy hieu tren nen dam #101014 (khong con khe trong suot o goc)
         fun fullBleed(src: BufferedImage, size: Int): BufferedImage {
             val out = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
             val g = out.createGraphics()
@@ -160,6 +160,7 @@ val genLauncherIcons = tasks.register("generateLauncherIcons") {
             val g = out.createGraphics()
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             val inner = size * 72 / 108
             val off = (size - inner) / 2
             g.drawImage(src, off, off, inner, inner, null)

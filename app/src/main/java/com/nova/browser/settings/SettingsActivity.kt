@@ -13,6 +13,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.nova.browser.CrashHandler
 import com.nova.browser.MainActivity
 import com.nova.browser.Prefs
 import com.nova.browser.R
@@ -103,6 +104,19 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("source_code")?.setOnPreferenceClickListener {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/minhproacc-ship-it/browser")))
+            } catch (e: Exception) {
+            }
+            true
+        }
+
+        // Gửi nhật ký chẩn đoán (crash + sự kiện) để người dùng báo lỗi kèm dữ liệu thật
+        findPreference<Preference>("send_diagnostics")?.setOnPreferenceClickListener {
+            try {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, CrashHandler.buildReport())
+                }
+                startActivity(Intent.createChooser(send, getString(R.string.share_via)))
             } catch (e: Exception) {
             }
             true
