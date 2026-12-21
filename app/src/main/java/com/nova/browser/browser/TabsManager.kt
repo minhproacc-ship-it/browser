@@ -13,7 +13,8 @@ import org.json.JSONObject
 /** Trang thai mot tab (thẻ). */
 class TabSession(
     val id: Int,
-    var url: String,
+    /** @Volatile: doc tu luong IO cua WebView trong shouldInterceptRequest. */
+    @Volatile var url: String,
     var title: String,
     val private: Boolean
 ) {

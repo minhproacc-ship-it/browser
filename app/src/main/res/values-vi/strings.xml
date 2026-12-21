@@ -9,7 +9,23 @@
     <string name="home_privacy_tip">Đang bật chặn quảng cáo &amp; theo dõi</string>
     <string name="home_shortcuts">Lối tắt</string>
     <string name="home_no_bookmarks">Chưa có đánh dấu nào — bấm ngôi sao trên thanh địa chỉ để lưu trang</string>
+    <string name="home_add_shortcut_hint">Nhấn + để thêm lối tắt yêu thích</string>
     <string name="private_tab">Thẻ riêng tư</string>
+
+    <!-- Tùy chỉnh lối tắt trang chủ -->
+    <string name="shortcut_add">Thêm lối tắt</string>
+    <string name="shortcut_add_short">Thêm</string>
+    <string name="shortcut_edit">Sửa lối tắt</string>
+    <string name="shortcut_delete">Xóa lối tắt</string>
+    <string name="shortcut_move_left">Chuyển sang trái</string>
+    <string name="shortcut_move_right">Chuyển sang phải</string>
+    <string name="shortcut_name_hint">Tên hiển thị</string>
+    <string name="shortcut_url_hint">Địa chỉ (URL)</string>
+    <string name="shortcut_url_required">Nhập địa chỉ trang web</string>
+    <string name="shortcut_url_invalid">Địa chỉ không hợp lệ</string>
+    <string name="shortcut_save">Lưu</string>
+    <string name="shortcut_exists">Lối tắt cho trang này đã có sẵn</string>
+    <string name="cd_add_shortcut">Thêm lối tắt</string>
 
     <!-- Thanh URL / tìm trong trang -->
     <string name="find_hint">Tìm trong trang</string>
@@ -137,4 +153,21 @@
     <string name="crash_share">Chia sẻ báo cáo lỗi</string>
     <string name="pref_diagnostic">Gửi nhật ký chẩn đoán</string>
     <string name="pref_diagnostic_summary">Chia sẻ nhật ký lỗi &amp; hoạt động để khắc phục sự cố</string>
+
+    <!-- Tự động cập nhật -->
+    <string name="pref_check_update">Kiểm tra cập nhật</string>
+    <string name="pref_check_update_summary">Nova tự cập nhật từ GitHub Releases</string>
+    <string name="update_checking">Đang kiểm tra…</string>
+    <string name="update_available_title">Có phiên bản mới</string>
+    <string name="update_new_version">Đã có phiên bản %1$s</string>
+    <string name="update_download">Tải xuống &amp; cài đặt</string>
+    <string name="update_later">Để sau</string>
+    <string name="update_up_to_date">Nova đã ở phiên bản mới nhất</string>
+    <string name="update_check_failed">Không kiểm tra được bản cập nhật</string>
+    <string name="update_downloading">Đang tải bản cập nhật…</string>
+    <string name="update_download_failed">Tải bản cập nhật thất bại</string>
+    <string name="update_ready_full">Đã tải xong phiên bản %1$s — cài đặt ngay?</string>
+    <string name="update_install_now">Cài đặt ngay</string>
+    <string name="update_permission_hint">Hãy cho phép \"Cài đặt ứng dụng không rõ nguồn\" cho Nova Browser, sau đó mở lại Nova để cài bản cập nhật</string>
+    <string name="update_install_failed">Không mở được trình cài đặt</string>
 </resources>

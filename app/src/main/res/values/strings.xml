@@ -9,7 +9,23 @@
     <string name="home_privacy_tip">Ad &amp; tracker blocking is on</string>
     <string name="home_shortcuts">Shortcuts</string>
     <string name="home_no_bookmarks">No bookmarks yet — tap the star in the address bar to save one</string>
+    <string name="home_add_shortcut_hint">Tap + to add a favorite shortcut</string>
     <string name="private_tab">Private tab</string>
+
+    <!-- Home shortcut customization -->
+    <string name="shortcut_add">Add shortcut</string>
+    <string name="shortcut_add_short">Add</string>
+    <string name="shortcut_edit">Edit shortcut</string>
+    <string name="shortcut_delete">Delete shortcut</string>
+    <string name="shortcut_move_left">Move left</string>
+    <string name="shortcut_move_right">Move right</string>
+    <string name="shortcut_name_hint">Display name</string>
+    <string name="shortcut_url_hint">Address (URL)</string>
+    <string name="shortcut_url_required">Enter a web address</string>
+    <string name="shortcut_url_invalid">Invalid address</string>
+    <string name="shortcut_save">Save</string>
+    <string name="shortcut_exists">A shortcut for this site already exists</string>
+    <string name="cd_add_shortcut">Add shortcut</string>
 
     <!-- URL bar / find -->
     <string name="find_hint">Find in page</string>
@@ -137,4 +153,21 @@
     <string name="crash_share">Share report</string>
     <string name="pref_diagnostic">Send diagnostic log</string>
     <string name="pref_diagnostic_summary">Share crash and activity logs to help fix issues</string>
+
+    <!-- Auto-updater -->
+    <string name="pref_check_update">Check for updates</string>
+    <string name="pref_check_update_summary">Nova updates itself from GitHub releases</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_new_version">Version %1$s is available</string>
+    <string name="update_download">Download &amp; install</string>
+    <string name="update_later">Later</string>
+    <string name="update_up_to_date">Nova is up to date</string>
+    <string name="update_check_failed">Could not check for updates</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_download_failed">Update download failed</string>
+    <string name="update_ready_full">Version %1$s is downloaded — install now?</string>
+    <string name="update_install_now">Install now</string>
+    <string name="update_permission_hint">Allow installing unknown apps from Nova Browser, then reopen Nova to install the update</string>
+    <string name="update_install_failed">Could not open the installer</string>
 </resources>

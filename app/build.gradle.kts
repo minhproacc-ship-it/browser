@@ -19,8 +19,8 @@ android {
         applicationId = "com.nova.browser"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.1.0"
+        versionCode = 7
+        versionName = "1.2.1"
     }
 
     // Ky release: neu co bien moi truong (CI secrets) thi dung, neu khong thi ky bang debug keystore
@@ -127,7 +127,7 @@ val genLauncherIcons = tasks.register("generateLauncherIcons") {
             return out
         }
 
-        // Full-bleed: huy hieu tren nen dam #101014 (khong con khe trong suot o goc)
+        // Full-bleed: huy hieu tren nen dam #101014 (khong con khe trong suat o goc)
         fun fullBleed(src: BufferedImage, size: Int): BufferedImage {
             val out = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
             val g = out.createGraphics()
