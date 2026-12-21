@@ -1,0 +1,66 @@
+{
+  "name": "nova-browser",
+  "productName": "Nova Browser",
+  "version": "1.0.0",
+  "description": "Nova Browser cho máy tính — trình duyệt nhanh, nhẹ, chặn quảng cáo, hỗ trợ userscript",
+  "main": "main.js",
+  "author": "Nova",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/minhproacc-ship-it/browser"
+  },
+  "scripts": {
+    "start": "electron .",
+    "icon": "python tools/make-icon.py",
+    "dist": "electron-builder --win",
+    "pack": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^31.7.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.nova.browser",
+    "productName": "Nova Browser",
+    "copyright": "Copyright © 2026 Nova",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "style.css",
+      "blocklist.txt",
+      "assets/icon.png"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nova Browser",
+      "artifactName": "NovaBrowser-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "NovaBrowser-Portable-${version}.${ext}"
+    }
+  }
+}
