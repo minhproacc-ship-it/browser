@@ -5,6 +5,7 @@ import java.awt.Color
 import java.awt.RenderingHints
 import java.awt.geom.Ellipse2D
 import java.io.File
+import java.security.MessageDigest
 import java.util.Base64
 
 plugins {
@@ -13,26 +14,31 @@ plugins {
 }
 
 // ---------------------------------------------------------------------------
-// Seed ~/.android/debug.keystore tu signing/debug.keystore.b64 (neu chua co).
-// Nhu vay APK release build o CI duoc ky cung chu ky voi ban build local,
-// ban update tai tu GitHub Releases cai DE truc tiep len ban cu ma khong
-// phai go app. Chi tao khi file chua ton tai - khong dong bo keystore
-// ca nhan tren may dev.
+// Seed ~/.android/debug.keystore tu signing/b64/part-* (neu chua co).
+// APK release build o CI duoc ky cung chu ky voi ban build local ->
+// ban update tai tu GitHub Releases cai DE truc tiep len ban cu.
+// Fingerprint SHA-256 cua keystore duoc kiem tra: neu data hong -> build
+// FAIL ngay (chu ky dung la ky vong). Muon doi keystore khac: thay cac file
+// part-* va doi fingerprint tuong ung.
+// Chi tao khi file chua ton tai - khong dong bo keystore ca nhan may dev.
 // ---------------------------------------------------------------------------
 run {
-    val sharedB64 = rootProject.file("signing/debug.keystore.b64")
-    if (sharedB64.exists()) {
-        val homeKeystore = File(System.getProperty("user.home"), ".android/debug.keystore")
-        if (!homeKeystore.exists()) {
-            try {
-                val decoded = Base64.getDecoder().decode(sharedB64.readText().filter { !it.isWhitespace() })
-                homeKeystore.parentFile.mkdirs()
-                homeKeystore.writeBytes(decoded)
-                logger.lifecycle("Seeded shared debug keystore -> ${homeKeystore.path}")
-            } catch (e: Exception) {
-                logger.warn("Khong seed duoc shared keystore: $e")
-            }
-        }
+    val b64Dir = rootProject.file("signing/b64")
+    val homeKeystore = File(System.getProperty("user.home"), ".android/debug.keystore")
+    if (b64Dir.isDirectory && !homeKeystore.exists()) {
+        val parts = b64Dir.listFiles { f: File -> f.isFile && f.name.startsWith("part-") }!!
+            .sortedBy { it.name }
+        require(parts.isNotEmpty()) { "signing/b64 rong - thieu file part-*" }
+        val b64 = parts.joinToString("") { it.readText().filter { c -> !c.isWhitespace() } }
+        val decoded = Base64.getDecoder().decode(b64)
+        val sha = MessageDigest.getInstance("SHA-256").digest(decoded)
+            .joinToString("") { String.format("%02x", it) }
+        check(
+            sha == "10e62cfb3bd5bf35157aa36261077152f550ced1b51e9b761e4a5e5c357b42bd"
+        ) { "signing/b64 tao ra keystore SAI (sha256=$sha) - kiem tra lai data" }
+        homeKeystore.parentFile.mkdirs()
+        homeKeystore.writeBytes(decoded)
+        logger.lifecycle("Seeded shared debug keystore -> ${homeKeystore.path} (sha256 OK)")
     }
 }
 
@@ -185,6 +191,9 @@ val genLauncherIcons = tasks.register("generateLauncherIcons") {
             val g = out.createGraphics()
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            val inner = size * 72 / 108
+            val off = (size - inner) / 2
             g.drawImage(src, off, off, inner, inner, null)
             g.dispose()
             return out
