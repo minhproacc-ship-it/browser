@@ -34,6 +34,7 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.nova.browser.CrashHandler
 import com.nova.browser.MainActivity
 import com.nova.browser.Prefs
 import com.nova.browser.R
@@ -52,6 +53,8 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
     private val b get() = _b!!
 
     private val main get() = requireActivity() as MainActivity
+    /** MainActivity an toan — khong nem exception khi fragment da detach. */
+    private val mainOrNull: MainActivity? get() = activity as? MainActivity
     private val tabs get() = main.tabsManager
     private val tab: TabSession? get() = tabs.currentTab
     private var wv: WebView? = null
@@ -201,12 +204,12 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
 
     // ------------------------------------------------------------- webview
 
-    private fun attachCurrentTab() {
-        val t = tab ?: return
+    private fun attachCurrentTab(): Boolean {
+        val t = tab ?: return false
         var created = false
         var view = t.webView
         if (view == null) {
-            view = WebView(requireContext())
+            view = WebView(main)
             t.webView = view
             created = true
         }
@@ -220,7 +223,11 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         wv = view
         showHomeOrWeb()
         refreshUi()
-        if (created && t.url != TabsManager.HOME_URL) view.loadUrl(t.url)
+        if (created && t.url != TabsManager.HOME_URL) {
+            CrashHandler.logEvent("attach: load ${t.url}")
+            view.loadUrl(t.url)
+        }
+        return created
     }
 
     /** Gan lai settings + clients cho WebView (goi khi gan tab hoac tao moi). */
@@ -250,12 +257,18 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         CookieManager.getInstance().setAcceptThirdPartyCookies(view, !Prefs.blockThirdPartyCookies)
 
         view.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
-            com.nova.browser.DownloadsHelper.enqueue(requireContext(), url, contentDisposition, mimeType)
+            val ctx = mainOrNull?.applicationContext ?: context?.applicationContext
+                ?: return@setDownloadListener
+            com.nova.browser.DownloadsHelper.enqueue(ctx, url, contentDisposition, mimeType)
         }
         view.webViewClient = makeWebClient(t)
         view.webChromeClient = makeChromeClient(t)
         view.setFindListener { active, count, done ->
-            if (done) b.findCount.text = if (count > 0) "${active + 1}/$count" else "0/0"
+            val bb = _b ?: return@setFindListener
+            try {
+                if (done) bb.findCount.text = if (count > 0) "${active + 1}/$count" else "0/0"
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -287,6 +300,7 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
             view: WebView,
             detail: RenderProcessGoneDetail
         ): Boolean {
+            CrashHandler.logEvent("renderer died at ${t.url}")
             // Renderer chet: neu khong xu ly o day, ca app se bi kill
             // (nguoi dung bi "vang khoi trinh duyet"). Huy WebView cu,
             // tao WebView moi va tai lai trang.
@@ -309,43 +323,65 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
             view: WebView,
             request: WebResourceRequest
         ): WebResourceResponse? {
-            val url = request.url.toString()
-            return if (AdBlocker.shouldBlock(view.url, url)) {
-                WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
-            } else {
+            return try {
+                val url = request.url.toString()
+                if (AdBlocker.shouldBlock(view.url, url)) {
+                    WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                // Neu loi: cho request di binh thuong thay vi lam chet app
                 null
             }
         }
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             super.onPageStarted(view, url, favicon)
-            t.url = url
-            hideError()
-            UserscriptEngine.buildInjection(url, atStart = true)?.let { view.evaluateJavascript(it, null) }
-            b.swipeRefresh.isRefreshing = false
-            showHomeOrWeb()
-            if (url != TabsManager.HOME_URL) {
-                b.urlText.text = prettyUrl(url)
+            val bb = _b ?: return
+            try {
+                t.url = url
+                bb.errorView.isVisible = false
+                UserscriptEngine.buildInjection(url, atStart = true)
+                    ?.let { view.evaluateJavascript(it, null) }
+                bb.swipeRefresh.isRefreshing = false
+                showHomeOrWeb()
+                if (url != TabsManager.HOME_URL) {
+                    bb.urlText.text = prettyUrl(url)
+                }
+                updateToolbarState()
+            } catch (e: Exception) {
+                CrashHandler.logEvent("onPageStarted error: $e")
             }
-            updateToolbarState()
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
             super.onPageFinished(view, url)
-            UserscriptEngine.buildInjection(url, atStart = false)?.let { view.evaluateJavascript(it, null) }
-            b.swipeRefresh.isRefreshing = false
-            refreshUi()
+            if (_b == null) return
+            try {
+                UserscriptEngine.buildInjection(url, atStart = false)
+                    ?.let { view.evaluateJavascript(it, null) }
+                b.swipeRefresh.isRefreshing = false
+                refreshUi()
+                CrashHandler.logEvent("page finished: $url")
+            } catch (e: Exception) {
+                CrashHandler.logEvent("onPageFinished error: $e")
+            }
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             super.doUpdateVisitedHistory(view, url, isReload)
-            if (url != null && url != TabsManager.HOME_URL) {
+            if (url == null || url == TabsManager.HOME_URL) return
+            val ctx = mainOrNull?.applicationContext ?: context?.applicationContext
+            try {
                 t.url = url
-                if (!isReload && !t.private && url.startsWith("http")) {
-                    HistoryStore.add(requireContext(), view.title ?: url, url)
+                if (!isReload && !t.private && url.startsWith("http") && ctx != null) {
+                    HistoryStore.add(ctx, view.title ?: url, url)
                 }
                 tabs.persist()
                 refreshUi()
+            } catch (e: Exception) {
+                CrashHandler.logEvent("visited history error: $e")
             }
         }
 
@@ -355,32 +391,46 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
             error: WebResourceError
         ) {
             super.onReceivedError(view, request, error)
-            if (request.isForMainFrame && (t.url.startsWith("http"))) {
-                showError(error.description?.toString() ?: getString(R.string.error_generic))
+            if (_b == null) return
+            try {
+                if (request.isForMainFrame && (t.url.startsWith("http"))) {
+                    showError(error.description?.toString() ?: getString(R.string.error_generic))
+                }
+            } catch (e: Exception) {
+                CrashHandler.logEvent("onReceivedError error: $e")
             }
         }
 
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
             super.onReceivedSslError(view, handler, error)
             handler.cancel()
-            Toast.makeText(requireContext(), R.string.ssl_blocked, Toast.LENGTH_SHORT).show()
+            val ctx = mainOrNull?.applicationContext ?: context?.applicationContext ?: return
+            Toast.makeText(ctx, R.string.ssl_blocked, Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun makeChromeClient(t: TabSession) = object : WebChromeClient() {
         override fun onProgressChanged(view: WebView?, newProgress: Int) {
-            b.progressBar.progress = newProgress
-            b.progressBar.isVisible = newProgress < 100
+            val bb = _b ?: return
+            try {
+                bb.progressBar.progress = newProgress
+                bb.progressBar.isVisible = newProgress < 100
+            } catch (_: Exception) {
+            }
         }
 
         override fun onReceivedTitle(view: WebView?, title: String?) {
-            if (!title.isNullOrBlank()) {
+            if (title.isNullOrBlank()) return
+            val ctx = mainOrNull?.applicationContext ?: context?.applicationContext
+            try {
                 t.title = title
-                if (!t.private && t.url.startsWith("http")) {
-                    HistoryStore.updateTitle(requireContext(), t.url, title)
+                if (!t.private && t.url.startsWith("http") && ctx != null) {
+                    HistoryStore.updateTitle(ctx, t.url, title)
                 }
                 tabs.persist()
                 refreshUi()
+            } catch (e: Exception) {
+                CrashHandler.logEvent("onReceivedTitle error: $e")
             }
         }
 
@@ -451,22 +501,37 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
     private fun resolveInput(raw: String) {
         val input = raw.trim()
         if (input.isEmpty()) return
+        CrashHandler.logEvent("search input: $input")
         renderCrashes = 0
         exitSearchMode()
-        val url = smartUrl(input)
+        val url = try {
+            smartUrl(input)
+        } catch (e: Exception) {
+            CrashHandler.logEvent("smartUrl error: $e")
+            "https://www.google.com/search?q=" + Uri.encode(input)
+        }
         if (url == TabsManager.HOME_URL) {
             goHome()
             return
         }
         val t = tab ?: return
-        t.url = url
-        b.homeView.isVisible = false
-        b.swipeRefresh.isVisible = true
-        b.homeSearch.setText("")
-        hideError()
-        attachCurrentTab()
-        wv?.loadUrl(url)
-        refreshUi()
+        try {
+            t.url = url
+            b.homeView.isVisible = false
+            b.swipeRefresh.isVisible = true
+            b.homeSearch.setText("")
+            hideError()
+            val loadedByAttach = attachCurrentTab()
+            // attachCurrentTab vua tao WebView moi da tu load t.url —
+            // chi load them khi dung WebView cu (tranh load trung 2 lan).
+            if (!loadedByAttach) {
+                CrashHandler.logEvent("load: $url")
+                wv?.loadUrl(url)
+            }
+            refreshUi()
+        } catch (e: Exception) {
+            CrashHandler.logEvent("resolveInput error: $e")
+        }
     }
 
     private fun smartUrl(input: String): String {
@@ -481,45 +546,54 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
     // ------------------------------------------------------------- search
 
     private fun enterSearchMode() {
+        val bb = _b ?: return
         searching = true
-        b.urlText.isVisible = false
-        b.urlEdit.isVisible = true
+        bb.urlText.isVisible = false
+        bb.urlEdit.isVisible = true
         val current = tab?.url
-        b.urlEdit.setText(if (current == null || current == TabsManager.HOME_URL) "" else prettyUrl(current))
-        b.urlEdit.setSelection(b.urlEdit.text.length)
-        b.urlEdit.requestFocus()
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.showSoftInput(b.urlEdit, 0)
-        updateSuggestions(b.urlEdit.text.toString())
+        bb.urlEdit.setText(if (current == null || current == TabsManager.HOME_URL) "" else prettyUrl(current))
+        bb.urlEdit.setSelection(bb.urlEdit.text.length)
+        bb.urlEdit.requestFocus()
+        (context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+            ?.showSoftInput(bb.urlEdit, 0)
+        updateSuggestions(bb.urlEdit.text.toString())
     }
 
     private fun exitSearchMode() {
         if (!searching) return
         searching = false
-        b.urlEdit.isVisible = false
-        b.urlText.isVisible = true
-        b.suggestions.isVisible = false
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(b.urlEdit.windowToken, 0)
+        val bb = _b ?: return
+        bb.urlEdit.isVisible = false
+        bb.urlText.isVisible = true
+        bb.suggestions.isVisible = false
+        (context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+            ?.hideSoftInputFromWindow(bb.urlEdit.windowToken, 0)
     }
 
     private fun updateSuggestions(q: String) {
+        val bb = _b ?: return
         if (!searching) {
-            b.suggestions.isVisible = false
+            bb.suggestions.isVisible = false
             return
         }
-        val items = mutableListOf<SuggestionAdapter.Item>()
-        if (q.isNotBlank()) {
-            items.add(SuggestionAdapter.Item(SuggestionAdapter.TYPE_SEARCH, q, getString(R.string.search_suggestion), q))
+        try {
+            val ctx = context ?: return
+            val items = mutableListOf<SuggestionAdapter.Item>()
+            if (q.isNotBlank()) {
+                items.add(SuggestionAdapter.Item(SuggestionAdapter.TYPE_SEARCH, q, getString(R.string.search_suggestion), q))
+            }
+            HistoryStore.query(ctx, q, 5).forEach {
+                items.add(SuggestionAdapter.Item(SuggestionAdapter.TYPE_HISTORY, it.title, it.url, it.url))
+            }
+            BookmarksStore.query(ctx, q, 5).forEach {
+                items.add(SuggestionAdapter.Item(SuggestionAdapter.TYPE_BOOKMARK, it.title, it.url, it.url))
+            }
+            suggestionAdapter.submit(items)
+            bb.suggestions.isVisible = items.isNotEmpty()
+        } catch (e: Exception) {
+            CrashHandler.logEvent("updateSuggestions error: $e")
+            bb.suggestions.isVisible = false
         }
-        HistoryStore.query(requireContext(), q, 5).forEach {
-            items.add(SuggestionAdapter.Item(SuggestionAdapter.TYPE_HISTORY, it.title, it.url, it.url))
-        }
-        BookmarksStore.query(requireContext(), q, 5).forEach {
-            items.add(SuggestionAdapter.Item(SuggestionAdapter.TYPE_BOOKMARK, it.title, it.url, it.url))
-        }
-        suggestionAdapter.submit(items)
-        b.suggestions.isVisible = items.isNotEmpty()
     }
 
     // ------------------------------------------------------------ dialogs
