@@ -40,9 +40,9 @@ class MenuSheet : BottomSheetDialogFragment() {
         b.menuHistory.setOnClickListener { act.openHistory(); dismiss() }
         b.menuDownloads.setOnClickListener { act.openDownloads(); dismiss() }
         b.menuScripts.setOnClickListener { act.openScripts(); dismiss() }
-        b.menuFind.setOnClickListener { act.browserFragment().showFindBar(); dismiss() }
+        b.menuFind.setOnClickListener { act.browserFragment()?.showFindBar(); dismiss() }
         b.menuShare.setOnClickListener { act.shareCurrentPage(); dismiss() }
-        b.menuDesktop.setOnClickListener { act.browserFragment().toggleDesktop(); dismiss() }
+        b.menuDesktop.setOnClickListener { act.browserFragment()?.toggleDesktop(); dismiss() }
         b.menuSettings.setOnClickListener { act.openSettings(); dismiss() }
     }
 

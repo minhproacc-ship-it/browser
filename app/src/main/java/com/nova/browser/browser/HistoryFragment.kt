@@ -54,7 +54,7 @@ class HistoryFragment : Fragment(R.layout.fragment_list) {
         adapter = HistoryAdapter(
             onOpen = { e ->
                 main.showBrowser()
-                main.browserFragment().openUrl(e.url)
+                main.browserFragment()?.openUrl(e.url)
             },
             onDelete = { e ->
                 HistoryStore.remove(requireContext(), e.url, e.time)

@@ -40,7 +40,7 @@ class BookmarksFragment : Fragment(R.layout.fragment_list) {
         adapter = BookmarkAdapter(
             onOpen = { bm ->
                 main.showBrowser()
-                main.browserFragment().openUrl(bm.url)
+                main.browserFragment()?.openUrl(bm.url)
             },
             onDelete = { bm ->
                 BookmarksStore.remove(requireContext(), bm.url)
