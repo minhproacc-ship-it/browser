@@ -1,0 +1,71 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [windows]
+    tags: ['win-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Generate app icons (icon.png + icon.ico)
+        run: python desktop/nova-browser/tools/make-icon.py
+
+      - name: Get version
+        id: ver
+        shell: bash
+        run: |
+          V=$(node -p "require('./desktop/nova-browser/package.json').version")
+          echo "ver=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        working-directory: desktop/nova-browser
+        run: npm install --no-audit --no-fund
+
+      - name: Build EXE (NSIS Setup + Portable)
+        working-directory: desktop/nova-browser
+        run: npm run dist
+
+      - name: Upload EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaBrowser-Windows
+          path: desktop/nova-browser/dist/*.exe
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('win-v{0}', steps.ver.outputs.ver) }}
+          name: Nova Browser for Windows v${{ steps.ver.outputs.ver }}
+          make_latest: false
+          body: |
+            Nova Browser cho Windows (Electron) — bản dựng tự động từ nhánh windows.
+
+            - NovaBrowser-Setup-${{ steps.ver.outputs.ver }}.exe — bộ cài đặt NSIS (chọn thư mục, tạo shortcut)
+            - NovaBrowser-Portable-${{ steps.ver.outputs.ver }}.exe — bản portable, chạy trực tiếp không cần cài
+
+            Ghi chú: app chưa ký chứng chỉ số (code signing) nên Windows SmartScreen có thể cảnh báo lần chạy đầu — bấm "More info" → "Run anyway".
+          files: |
+            desktop/nova-browser/dist/*.exe
