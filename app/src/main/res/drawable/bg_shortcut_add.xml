@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viền đứt nét cho ô "+ thêm lối tắt" -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <stroke
+        android:width="1dp"
+        android:color="#66888888"
+        android:dashGap="4dp"
+        android:dashWidth="5dp" />
+    <corners android:radius="16dp" />
+</shape>
