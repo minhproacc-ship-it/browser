@@ -19,8 +19,8 @@ android {
         applicationId = "com.nova.browser"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.1.0"
     }
 
     // Ky release: neu co bien moi truong (CI secrets) thi dung, neu khong thi ky bang debug keystore
@@ -160,7 +160,6 @@ val genLauncherIcons = tasks.register("generateLauncherIcons") {
             val g = out.createGraphics()
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             val inner = size * 72 / 108
             val off = (size - inner) / 2
             g.drawImage(src, off, off, inner, inner, null)
