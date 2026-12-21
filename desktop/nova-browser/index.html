@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Nova Browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-accent="cyan">
+
+<!-- ============ Bộ icon SVG ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="nova-grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#22d3ee"/>
+    <stop offset="0.5" stop-color="#818cf8"/>
+    <stop offset="1" stop-color="#a78bfa"/>
+  </linearGradient>
+
+  <symbol id="i-nova" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.2" fill="none" stroke="url(#nova-grad)" stroke-width="1.6"/>
+    <path d="M9.3 16.6 V7.4 l5.4 6.6 V7.4" fill="none" stroke="url(#nova-grad)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.4h-4.4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 10.5V20h5v-6h3v6h5v-9.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="12" cy="5.4" r="1.15"/><circle cx="12" cy="12" r="1.15"/><circle cx="12" cy="18.6" r="1.15"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-incognito" viewBox="0 0 24 24"><path d="M6.2 11L9 4.5h6L17.8 11M4 11h16"/><circle cx="8.4" cy="15.5" r="2.8"/><circle cx="15.6" cy="15.5" r="2.8"/><path d="M11.2 15.5c.5-.6 1.1-.6 1.6 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17c-3-3-3-14 0-17z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2.5h9V19h-17z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4L10 14M9.5 6H5v13h13v-4.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 4L21 19.5H3zM12 10v4.5"/><circle cx="12" cy="17.2" r="0.5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0l-6-6m6 6l6-6"/></symbol>
+  <symbol id="i-script" viewBox="0 0 24 24"><path d="M8 5h11v14H8zM8 5L5 8v11l3-2.5"/><path d="M12 9l-2 3 2 3M16 9l2 3-2 3"/></symbol>
+</defs>
+</svg>
+
+<!-- ============ Thanh thẻ ============ -->
+<div id="tabstrip">
+  <div id="brand" title="Nova Browser"><svg class="logo"><use href="#i-nova"/></svg></div>
+  <div id="tabs"></div>
+  <button class="icon-btn" id="btn-newtab" title="Thẻ mới (Ctrl+T)"><svg class="ico"><use href="#i-plus"/></svg></button>
+  <div class="flex-1"></div>
+  <button class="icon-btn" id="btn-private" title="Cửa sổ riêng tư (Ctrl+Shift+N)"><svg class="ico"><use href="#i-incognito"/></svg></button>
+</div>
+
+<!-- ============ Thanh công cụ ============ -->
+<div id="toolbar">
+  <button class="icon-btn" id="btn-back" title="Lùi (Alt+←)"><svg class="ico"><use href="#i-back"/></svg></button>
+  <button class="icon-btn" id="btn-forward" title="Tới (Alt+→)"><svg class="ico"><use href="#i-forward"/></svg></button>
+  <button class="icon-btn" id="btn-reload" title="Làm mới (Ctrl+R)"><svg class="ico"><use href="#i-refresh"/></svg></button>
+  <button class="icon-btn" id="btn-home" title="Trang chủ"><svg class="ico"><use href="#i-home"/></svg></button>
+
+  <div id="address-wrap">
+    <span id="addr-lock" title="Kết nối an toàn"><svg class="ico"><use href="#i-lock"/></svg></span>
+    <input id="url" type="text" placeholder="Tìm kiếm hoặc nhập địa chỉ" spellcheck="false" autocomplete="off">
+    <div id="suggestions" hidden></div>
+  </div>
+
+  <button class="icon-btn" id="btn-star" title="Đánh dấu (Ctrl+D)"><svg class="ico"><use href="#i-star"/></svg></button>
+  <button class="icon-btn" id="btn-shield" title="Chặn quảng cáo">
+    <svg class="ico"><use href="#i-shield"/></svg><span id="shield-badge" class="badge" hidden></span>
+  </button>
+  <button class="icon-btn" id="btn-downloads" title="Tải xuống (Ctrl+J)">
+    <svg class="ico"><use href="#i-download"/></svg><span id="dl-badge" class="badge" hidden></span>
+  </button>
+  <button class="icon-btn" id="btn-menu" title="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+</div>
+
+<!-- ============ Thanh đánh dấu ============ -->
+<div id="bookmarkbar"></div>
+
+<!-- ============ Vùng nội dung ============ -->
+<main id="content">
+  <div id="webviews"></div>
+
+  <!-- Trang chủ -->
+  <section id="home">
+    <div class="home-inner">
+      <div class="home-logo"><svg class="logo"><use href="#i-nova"/></svg></div>
+      <h1 class="home-brand">Nova</h1>
+      <div class="home-tip"><svg class="ico"><use href="#i-shield"/></svg><span>Đang bật chặn quảng cáo &amp; theo dõi</span></div>
+      <div class="home-search">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <input id="home-input" type="text" placeholder="Tìm kiếm hoặc nhập địa chỉ" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="home-label">Lối tắt</div>
+      <div id="quicklinks" class="quicklinks"></div>
+      <div id="private-note" hidden>
+        <svg class="ico"><use href="#i-incognito"/></svg>
+        Bạn đang ở chế độ riêng tư — Nova sẽ không lưu lịch sử và đánh dấu
+      </div>
+    </div>
+  </section>
+
+  <!-- Lỗi tải trang -->
+  <div id="page-error" hidden>
+    <svg class="ico big"><use href="#i-warning"/></svg>
+    <div class="err-title">Không tải được trang</div>
+    <div class="err-desc" id="err-desc"></div>
+    <div class="err-actions">
+      <button class="btn btn-primary" id="err-retry">Thử lại</button>
+      <button class="btn btn-ghost" id="err-home">Về trang chủ</button>
+    </div>
+  </div>
+
+  <!-- Tìm trong trang -->
+  <div id="findbar" hidden>
+    <input id="find-input" type="text" placeholder="Tìm trong trang" spellcheck="false">
+    <span id="find-count" class="find-count"></span>
+    <button class="icon-btn" id="find-prev" title="Kết quả trước"><svg class="ico"><use href="#i-up"/></svg></button>
+    <button class="icon-btn" id="find-next" title="Kết quả sau"><svg class="ico"><use href="#i-down"/></svg></button>
+    <button class="icon-btn" id="find-close" title="Đóng"><svg class="ico"><use href="#i-close"/></svg></button>
+  </div>
+
+  <!-- Khiên chặn quảng cáo -->
+  <div id="shield-panel" hidden>
+    <div class="shield-title"><svg class="ico"><use href="#i-shield"/></svg><span>Chặn quảng cáo</span></div>
+    <div class="shield-count" id="shield-count">Đã chặn 0 quảng cáo/theo dõi trong phiên này</div>
+    <div class="shield-site" id="shield-site-line"></div>
+    <button class="btn btn-ghost" id="shield-toggle"></button>
+  </div>
+</main>
+
+<!-- ============ Thanh tải xuống ============ -->
+<div id="downloadbar" hidden>
+  <div id="download-items"></div>
+  <button class="btn btn-ghost btn-sm" id="dl-close">Đóng</button>
+</div>
+
+<!-- ============ Thanh trạng thái ============ -->
+<div id="statusbar" hidden></div>
+
+<!-- ============ Menu chính ============ -->
+<div id="menu-dropdown" hidden>
+  <button class="dd-item" data-cmd="new-tab"><svg class="ico"><use href="#i-plus"/></svg>Thẻ mới</button>
+  <button class="dd-item" data-cmd="private"><svg class="ico"><use href="#i-incognito"/></svg>Cửa sổ riêng tư</button>
+  <hr>
+  <button class="dd-item" data-cmd="bookmarks"><svg class="ico"><use href="#i-star"/></svg>Đánh dấu</button>
+  <button class="dd-item" data-cmd="history"><svg class="ico"><use href="#i-clock"/></svg>Lịch sử</button>
+  <button class="dd-item" data-cmd="downloads"><svg class="ico"><use href="#i-download"/></svg>Tải xuống</button>
+  <hr>
+  <button class="dd-item" data-cmd="settings"><svg class="ico"><use href="#i-info"/></svg>Cài đặt</button>
+  <button class="dd-item" data-cmd="about"><svg class="ico"><use href="#i-nova"/></svg>Giới thiệu</button>
+</div>
+
+<!-- ============ Menu ngữ cảnh ============ -->
+<div id="ctxmenu" hidden></div>
+
+<!-- ============ Hộp thoại Đánh dấu ============ -->
+<div class="modal-overlay" id="modal-bookmarks" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>Đánh dấu</h3><button class="icon-btn modal-close" title="Đóng"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body" id="bookmarks-list"></div>
+  </div>
+</div>
+
+<!-- ============ Hộp thoại Lịch sử ============ -->
+<div class="modal-overlay" id="modal-history" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Lịch sử duyệt web</h3>
+      <input id="history-search" type="text" placeholder="Tìm lịch sử" spellcheck="false">
+      <button class="icon-btn modal-close" title="Đóng"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body" id="history-list"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="history-clear">Xóa toàn bộ lịch sử</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Hộp thoại Cài đặt ============ -->
+<div class="modal-overlay" id="modal-settings" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>Cài đặt</h3><button class="icon-btn modal-close" title="Đóng"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body">
+      <label class="field"><span>Công cụ tìm kiếm</span>
+        <select id="set-engine">
+          <option value="google">Google</option>
+          <option value="coccoc">Cốc Cốc</option>
+          <option value="bing">Bing</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+        </select>
+      </label>
+      <label class="field"><span>Màu nhấn</span>
+        <select id="set-accent">
+          <option value="cyan">Xanh neon</option>
+          <option value="indigo">Chàm</option>
+          <option value="purple">Tím</option>
+          <option value="green">Xanh lá</option>
+          <option value="pink">Hồng</option>
+          <option value="amber">Vàng</option>
+        </select>
+      </label>
+      <label class="field row"><input type="checkbox" id="set-bmbar"><span>Hiện thanh đánh dấu</span></label>
+
+      <div class="field-sep"><svg class="ico"><use href="#i-script"/></svg>Tiện ích (Userscripts)</div>
+      <div id="scripts-list"></div>
+      <textarea id="script-input" placeholder="Dán userscript vào đây — bắt buộc có header ==UserScript==, @name và @match" spellcheck="false"></textarea>
+      <div class="row-btns"><button class="btn btn-primary btn-sm" id="script-install">Cài tiện ích</button></div>
+
+      <div class="field-sep"><svg class="ico"><use href="#i-shield"/></svg>Dữ liệu</div>
+      <div class="row-btns">
+        <button class="btn btn-ghost btn-sm" id="btn-clear-history">Xóa lịch sử</button>
+        <button class="btn btn-ghost btn-sm" id="btn-clear-bookmarks">Xóa đánh dấu</button>
+        <button class="btn btn-ghost btn-sm" id="btn-clear-data">Xóa dữ liệu duyệt web</button>
+      </div>
+      <div class="hint">"Xóa dữ liệu duyệt web" sẽ xóa cookie, bộ nhớ đệm và lịch sử.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Hộp thoại Giới thiệu ============ -->
+<div class="modal-overlay" id="modal-about" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-body about-body">
+      <div class="about-logo"><svg class="logo"><use href="#i-nova"/></svg></div>
+      <h3>Nova Browser</h3>
+      <div class="about-version">Phiên bản 1.0.0 (Desktop)</div>
+      <div class="about-desc">Nhanh. Nhẹ. Không quảng cáo.<br>Trình duyệt với chặn quảng cáo tích hợp, userscript và giao diện đen neon.</div>
+      <div class="about-engines" id="about-engines"></div>
+      <a class="about-link" href="https://github.com/minhproacc-ship-it/browser">
+        <svg class="ico"><use href="#i-external"/></svg>github.com/minhproacc-ship-it/browser
+      </a>
+      <div class="about-license">Phát hành theo giấy phép MIT</div>
+      <div class="row-btns"><button class="btn btn-primary modal-close">Đóng</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
