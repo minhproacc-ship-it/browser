@@ -8,6 +8,8 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Patterns
 import android.view.LayoutInflater
 import android.view.View
@@ -28,6 +30,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
@@ -41,7 +44,10 @@ import com.nova.browser.R
 import com.nova.browser.adblock.AdBlocker
 import com.nova.browser.data.BookmarksStore
 import com.nova.browser.data.HistoryStore
+import com.nova.browser.data.ShortcutsStore
+import com.nova.browser.databinding.DialogShortcutBinding
 import com.nova.browser.databinding.FragmentBrowserBinding
+import com.nova.browser.databinding.ItemShortcutAddBinding
 import com.nova.browser.databinding.ItemShortcutBinding
 import com.nova.browser.databinding.ItemSuggestionBinding
 import com.nova.browser.userscript.UserscriptEngine
@@ -128,7 +134,11 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         b.urlText.setOnClickListener { enterSearchMode() }
         b.urlEdit.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO) {
-                resolveInput(b.urlEdit.text.toString())
+                try {
+                    resolveInput(b.urlEdit.text.toString())
+                } catch (e: Throwable) {
+                    CrashHandler.logEvent("urlEdit GO error: $e")
+                }
                 true
             } else false
         }
@@ -137,7 +147,11 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         b.shieldBtn.setOnClickListener { showShieldDialog() }
         b.starBtn.setOnClickListener { toggleBookmark() }
         b.refreshBtn.setOnClickListener {
-            if (b.progressBar.isVisible) wv?.stopLoading() else if (tab?.url != TabsManager.HOME_URL) wv?.reload()
+            if (b.progressBar.isVisible) wv?.stopLoading()
+            else if (tab?.url != TabsManager.HOME_URL) {
+                val v = wv
+                if (v == null) attachCurrentTab() else v.reload()
+            }
         }
 
         b.backBtn.setOnClickListener { wv?.goBack() }
@@ -154,7 +168,11 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
                 val q = b.homeSearch.text.toString()
                 if (q.isNotBlank()) {
                     b.homeSearch.setText("")
-                    resolveInput(q)
+                    try {
+                        resolveInput(q)
+                    } catch (e: Throwable) {
+                        CrashHandler.logEvent("homeSearch GO error: $e")
+                    }
                 }
                 true
             } else false
@@ -171,7 +189,11 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         b.suggestions.adapter = suggestionAdapter
         b.suggestions.isVisible = false
 
-        shortcutsAdapter = ShortcutsAdapter { bookmark -> resolveInput(bookmark.url) }
+        shortcutsAdapter = ShortcutsAdapter(
+            onClick = { shortcut -> resolveInput(shortcut.url) },
+            onLongClick = { shortcut, position -> showShortcutMenu(shortcut, position) },
+            onAddClick = { showShortcutDialog(null) }
+        )
         b.shortcuts.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         b.shortcuts.adapter = shortcutsAdapter
@@ -198,7 +220,11 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         b.errorRetry.setOnClickListener {
             hideError()
             val u = tab?.url ?: ""
-            if (u.startsWith("http")) wv?.loadUrl(u) else showHomeOrWeb()
+            if (u.startsWith("http")) {
+                // WebView da bi huy (renderer chet nhieu lan)? attach lai cai moi —
+                // attachCurrentTab tu load lai t.url.
+                if (wv == null) attachCurrentTab() else wv?.loadUrl(u)
+            } else showHomeOrWeb()
         }
     }
 
@@ -302,15 +328,35 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         ): Boolean {
             CrashHandler.logEvent("renderer died at ${t.url}")
             // Renderer chet: neu khong xu ly o day, ca app se bi kill
-            // (nguoi dung bi "vang khoi trinh duyet"). Huy WebView cu,
-            // tao WebView moi va tai lai trang.
+            // (nguoi dung bi "vang khoi trinh duyet").
+            // 1. Huy WebView chet va XOA NGAY tham chieu wv — goi phuong thuc
+            //    tren WebView da destroy (goBack/reload/findAll...) lam app
+            //    chet ngay lap tuc.
             (view.parent as? ViewGroup)?.removeView(view)
-            view.destroy()
+            // FIX (vang khi search): KHONG goi view.destroy() ngay trong
+            // callback nay — tren mot so WebView OEM, destroy dong bo trong
+            // onRenderProcessGone lam crash nativa lien tuc. Hen chay o frame sau
+            // khi renderer da don dep xong.
+            Handler(Looper.getMainLooper()).post {
+                try {
+                    view.destroy()
+                } catch (_: Throwable) {
+                }
+            }
             t.webView = null
+            if (wv === view) wv = null
             if (!isAdded || _b == null) return true
             renderCrashes++
             if (renderCrashes <= 2) {
-                attachCurrentTab() // tao WebView moi; attachCurrentTab tu load lai t.url
+                // 2. Tao WebView moi qua Handler.post — tao truc tiep ngay trong
+                //    callback nay (khi WebView dang don dep) de gay crash nativa.
+                Handler(Looper.getMainLooper()).post {
+                    try {
+                        if (isAdded && _b != null) attachCurrentTab()
+                    } catch (e: Exception) {
+                        CrashHandler.logEvent("renderer recovery error: $e")
+                    }
+                }
             } else {
                 renderCrashes = 0
                 tabs.persist()
@@ -325,7 +371,14 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
         ): WebResourceResponse? {
             return try {
                 val url = request.url.toString()
-                if (AdBlocker.shouldBlock(view.url, url)) {
+                // FIX QUAN TRONG (vang khi search): KHONG dung view.url o day!
+                // shouldInterceptRequest chay tren luong IO cua WebView; goi
+                // phuong thuc WebView (getUrl) tu luong khac la hanh vi khong
+                // xac dinh theo Android docs — Google Search gay hang tram
+                // request cung luc nen xac suat crash nativa rat cao.
+                // Thay bang t.url (Trường @Volatile, cap nhat o UI thread
+                // trong onPageStarted) — doc an toan giua cac luong.
+                if (AdBlocker.shouldBlock(t.url, url)) {
                     WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 } else {
                     null
@@ -526,7 +579,17 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
             // chi load them khi dung WebView cu (tranh load trung 2 lan).
             if (!loadedByAttach) {
                 CrashHandler.logEvent("load: $url")
-                wv?.loadUrl(url)
+                // FIX (vang khi search): defer loadUrl sang frame sau — load
+                // trang trong luc ban phim dang dong / layout dang chuyen
+                // lam renderer WebView chet nativa tren mot so thiet bi
+                // (Samsung/Xiaomi cu). Cho UI on dinh roi moi load.
+                Handler(Looper.getMainLooper()).post {
+                    try {
+                        wv?.loadUrl(url)
+                    } catch (e: Throwable) {
+                        CrashHandler.logEvent("loadUrl error: $e")
+                    }
+                }
             }
             refreshUi()
         } catch (e: Exception) {
@@ -687,9 +750,100 @@ class BrowserFragment : Fragment(R.layout.fragment_browser) {
     }
 
     private fun refreshHomeShortcuts() {
-        val list = BookmarksStore.list(requireContext()).take(10)
+        val ctx = context ?: return
+        val list = ShortcutsStore.list(ctx)
         shortcutsAdapter.submit(list)
         b.shortcutsEmpty.isVisible = list.isEmpty()
+    }
+
+    // -------------------------------------------------- shortcut editing
+
+    /** Menu tùy chỉnh lối tắt: sửa / xóa / chuyển trái / chuyển phải. */
+    private fun showShortcutMenu(item: ShortcutsStore.Shortcut, position: Int) {
+        val ctx = context ?: return
+        val size = ShortcutsStore.list(ctx).size
+        val labels = mutableListOf(
+            getString(R.string.shortcut_edit),
+            getString(R.string.shortcut_delete)
+        )
+        val canLeft = position > 0
+        val canRight = position < size - 1
+        if (canLeft) labels.add(getString(R.string.shortcut_move_left))
+        if (canRight) labels.add(getString(R.string.shortcut_move_right))
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(item.title)
+            .setItems(labels.toTypedArray()) { _, which ->
+                when (which) {
+                    0 -> showShortcutDialog(item)
+                    1 -> {
+                        ShortcutsStore.remove(ctx, item.id)
+                        refreshHomeShortcuts()
+                    }
+                    else -> {
+                        val to = if (canLeft && labels[which] == getString(R.string.shortcut_move_left)) {
+                            position - 1
+                        } else {
+                            position + 1
+                        }
+                        ShortcutsStore.move(ctx, position, to)
+                        refreshHomeShortcuts()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** Dialog thêm (existing == null) hoac sửa lối tắt. */
+    private fun showShortcutDialog(existing: ShortcutsStore.Shortcut?) {
+        val ctx = context ?: return
+        val dialogBinding = DialogShortcutBinding.inflate(layoutInflater)
+        dialogBinding.shortcutNameEdit.setText(existing?.title ?: "")
+        dialogBinding.shortcutUrlEdit.setText(existing?.url ?: "")
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle(if (existing == null) R.string.shortcut_add else R.string.shortcut_edit)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.shortcut_save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        // Kiem tra du lieu truoc khi dong dialog — khong dong neu con loi
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+            val rawUrl = dialogBinding.shortcutUrlEdit.text?.toString()?.trim().orEmpty()
+            if (rawUrl.isEmpty()) {
+                dialogBinding.shortcutUrlLayout.error = getString(R.string.shortcut_url_required)
+                return@setOnClickListener
+            }
+            val url = normalizeShortcutUrl(rawUrl)
+            if (url == null) {
+                dialogBinding.shortcutUrlLayout.error = getString(R.string.shortcut_url_invalid)
+                return@setOnClickListener
+            }
+            dialogBinding.shortcutUrlLayout.error = null
+            val title = dialogBinding.shortcutNameEdit.text?.toString()?.trim().orEmpty()
+                .ifBlank { try { Uri.parse(url).host ?: url } catch (e: Exception) { url } }
+            if (existing == null) {
+                if (!ShortcutsStore.add(ctx, title, url)) {
+                    Toast.makeText(ctx, R.string.shortcut_exists, Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                ShortcutsStore.update(ctx, existing.id, title, url)
+            }
+            dialog.dismiss()
+            refreshHomeShortcuts()
+        }
+    }
+
+    /** Them https:// neu thieu va kiem tra dia chi hop le. */
+    private fun normalizeShortcutUrl(raw: String): String? {
+        val candidate =
+            if (raw.startsWith("http://") || raw.startsWith("https://")) raw else "https://$raw"
+        return try {
+            val host = Uri.parse(candidate).host
+            if (host.isNullOrBlank() || host.contains(' ') || !host.contains('.')) null
+            else candidate
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun showError(message: String) {
@@ -774,36 +928,63 @@ class SuggestionAdapter(private val onClick: (Item) -> Unit) :
     }
 }
 
-class ShortcutsAdapter(private val onClick: (BookmarksStore.Bookmark) -> Unit) :
-    RecyclerView.Adapter<ShortcutsAdapter.VH>() {
+class ShortcutsAdapter(
+    private val onClick: (ShortcutsStore.Shortcut) -> Unit,
+    private val onLongClick: (ShortcutsStore.Shortcut, Int) -> Unit,
+    private val onAddClick: () -> Unit
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    class VH(val binding: ItemShortcutBinding) : RecyclerView.ViewHolder(binding.root)
+    private val items = mutableListOf<ShortcutsStore.Shortcut>()
 
-    private val items = mutableListOf<BookmarksStore.Bookmark>()
-
-    fun submit(list: List<BookmarksStore.Bookmark>) {
+    fun submit(list: List<ShortcutsStore.Shortcut>) {
         items.clear()
         items.addAll(list)
         notifyDataSetChanged()
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val binding = ItemShortcutBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return VH(binding)
+    override fun getItemViewType(position: Int): Int =
+        if (position == items.size) TYPE_ADD else TYPE_ITEM
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return if (viewType == TYPE_ADD) {
+            AddVH(ItemShortcutAddBinding.inflate(inflater, parent, false))
+        } else {
+            ItemVH(ItemShortcutBinding.inflate(inflater, parent, false))
+        }
     }
 
-    override fun getItemCount() = items.size
+    /** So o = so lối tắt + 1 o "+" them o cuoi. */
+    override fun getItemCount() = items.size + 1
 
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        val bm = items[position]
-        val host = try {
-            Uri.parse(bm.url).host ?: bm.url
-        } catch (e: Exception) {
-            bm.url
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        if (holder is AddVH) {
+            holder.binding.root.setOnClickListener { onAddClick() }
+            return
         }
+        if (holder !is ItemVH || position >= items.size) return
+        val sc = items[position]
+        val host = try {
+            Uri.parse(sc.url).host ?: sc.url
+        } catch (e: Exception) {
+            sc.url
+        }
+        val label = sc.title.ifBlank { host }
         holder.binding.shortcutLetter.text =
-            if (host.isNotEmpty()) host.substring(0, 1).uppercase() else "?"
-        holder.binding.shortcutName.text = host
-        holder.binding.root.setOnClickListener { onClick(bm) }
+            if (label.isNotEmpty()) label.take(1).uppercase() else "?"
+        holder.binding.shortcutName.text = label
+        holder.binding.root.setOnClickListener { onClick(sc) }
+        holder.binding.root.setOnLongClickListener {
+            if (position in items.indices) onLongClick(items[position], position)
+            true
+        }
+    }
+
+    class ItemVH(val binding: ItemShortcutBinding) : RecyclerView.ViewHolder(binding.root)
+    class AddVH(val binding: ItemShortcutAddBinding) : RecyclerView.ViewHolder(binding.root)
+
+    companion object {
+        const val TYPE_ITEM = 0
+        const val TYPE_ADD = 1
     }
 }
