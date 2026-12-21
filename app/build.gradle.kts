@@ -5,6 +5,7 @@ import java.awt.Color
 import java.awt.RenderingHints
 import java.awt.geom.Ellipse2D
 import java.io.File
+import java.util.Base64
 
 plugins {
     id("com.android.application")
@@ -24,7 +25,7 @@ run {
         val homeKeystore = File(System.getProperty("user.home"), ".android/debug.keystore")
         if (!homeKeystore.exists()) {
             try {
-                val decoded = java.util.Base64.getMimeDecoder().decode(sharedB64.readText().trim())
+                val decoded = Base64.getDecoder().decode(sharedB64.readText().filter { !it.isWhitespace() })
                 homeKeystore.parentFile.mkdirs()
                 homeKeystore.writeBytes(decoded)
                 logger.lifecycle("Seeded shared debug keystore -> ${homeKeystore.path}")
@@ -184,9 +185,6 @@ val genLauncherIcons = tasks.register("generateLauncherIcons") {
             val g = out.createGraphics()
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-            val inner = size * 72 / 108
-            val off = (size - inner) / 2
             g.drawImage(src, off, off, inner, inner, null)
             g.dispose()
             return out
